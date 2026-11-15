@@ -57,13 +57,19 @@ void FindWavFiles(const char *path, Files *files)
     f_closedir(&dir);
 }
 
+DIR current_dir;
+
+FRESULT open_dir(const char *path)
+{
+    
+}
+
 FRESULT FindFilesInDir(const char *path, Files *files)
 {
     files->count = 0;
     FRESULT res;
 
-    DIR dir;
-    res = f_opendir(&dir, path);
+    res = f_opendir(&current_dir, path);
     if (res != FR_OK) 
     {
         log_error("Error: f_opendir\n");
@@ -73,7 +79,7 @@ FRESULT FindFilesInDir(const char *path, Files *files)
     while (files->count < MAX_FILES_COUNT - 1) 
     {
         FILINFO file_info;
-        res = f_readdir(&dir, &file_info);
+        res = f_readdir(&current_dir, &file_info);
         if (res != FR_OK) 
         {
             log_error("Error: f_readdir\n");
@@ -93,7 +99,7 @@ FRESULT FindFilesInDir(const char *path, Files *files)
         }
     }
 
-    f_closedir(&dir);
+    f_closedir(&current_dir);
     return FR_OK;
 }
 

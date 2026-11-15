@@ -3,6 +3,7 @@
 #include <stdint.h>
 
 #include "lvgl.h"
+#include "explorer.h"
 
 #define SCREEN_COUNT        3
 #define SWITCH_ANIM_MS      200
@@ -67,6 +68,7 @@ static void slider_callback(lv_event_t * e)
  */
 void lv_example_get_started_button(void)
 {
+    explorer_style_init();
     s_screens[0] = lv_screen_active();
     lv_obj_t * btn = lv_button_create(s_screens[0]);     /*Add a button the current screen*/
     lv_obj_set_pos(btn, 10, 10);                            /*Set its position*/
@@ -89,7 +91,7 @@ void lv_example_get_started_button(void)
     lv_obj_add_event_cb(slider, slider_callback, LV_EVENT_VALUE_CHANGED,NULL);
     lv_obj_set_clickable(slider, false);
     
-    s_screens[1] = make_screen();
+    s_screens[1] = explorer_screen_create();
     btn = lv_button_create(s_screens[1]);
     lv_obj_set_pos(btn, 100, 100);                            /*Set its position*/
     lv_obj_set_size(btn, 120, 50);                          /*Set its size*/

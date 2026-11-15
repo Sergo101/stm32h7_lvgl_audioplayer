@@ -2,8 +2,17 @@
 
 #include "ff.h"
 
-#define MAX_FILES_COUNT 50
-#define MAX_FILE_PATH_LENGTH 50
+#define MAX_FILES_COUNT 10
+#define MAX_FILE_PATH_LENGTH 128
+
+
+typedef struct file_chain
+{
+    uint8_t file_path[MAX_FILE_PATH_LENGTH];
+    struct file_chain *prev_file;
+    struct file_chain *next_file;
+} file_chain_t;
+
 
 typedef struct {
     char files[MAX_FILES_COUNT][MAX_FILE_PATH_LENGTH + 1];
