@@ -92,10 +92,10 @@ void lv_example_get_started_button(void)
     lv_obj_set_clickable(slider, false);
     
     s_screens[1] = explorer_screen_create();
-    btn = lv_button_create(s_screens[1]);
-    lv_obj_set_pos(btn, 100, 100);                            /*Set its position*/
-    lv_obj_set_size(btn, 120, 50);                          /*Set its size*/
-    lv_obj_add_event_cb(btn, btn_event_doubleclick, LV_EVENT_LONG_PRESSED, NULL);           /*Assign a callback to the button*/
-    lv_obj_set_style_bg_color(btn, COLOR_BTN2, 0);
+    // btn = lv_button_create(s_screens[1]);
+    // lv_obj_set_pos(btn, 100, 100);                            /*Set its position*/
+    // lv_obj_set_size(btn, 120, 50);                          /*Set its size*/
+    // lv_obj_add_event_cb(btn, btn_event_doubleclick, LV_EVENT_LONG_PRESSED, NULL);           /*Assign a callback to the button*/
+    // lv_obj_set_style_bg_color(btn, COLOR_BTN2, 0);
 
 }

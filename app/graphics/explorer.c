@@ -39,5 +39,31 @@ lv_obj_t *explorer_screen_create (void)
   lv_table_set_column_width(file_table, 1, name_col);
   // lv_obj_add_event_cb(file_table, table_event, LV_EVENT_VALUE_CHANGED, NULL);
 
+
+    uint32_t row = 0;
+    lv_table_set_cell_value(file_table, row, 0, LV_SYMBOL_LEFT);
+    lv_table_set_cell_value(file_table, row, 1, "..");
+    row++;
+    lv_table_set_cell_value(file_table, row, 0, LV_SYMBOL_PLAY);
+    lv_table_set_cell_value(file_table, row, 1, "play");
+    row++;
+    lv_table_set_cell_value(file_table, row, 0, LV_SYMBOL_DIRECTORY);
+    lv_table_set_cell_value(file_table, row, 1, "dir");
+
+    // /*lv_fs_dir_read prefixes directory names with '/'; an empty name ends the list*/
+    // char fn[LV_FS_MAX_PATH_LENGTH];
+    // lv_fs_res_t res;
+    // while((res = lv_fs_dir_read(&dir, fn, sizeof(fn))) == LV_FS_RES_OK && fn[0] != '\0') {
+    //     bool is_dir = fn[0] == '/';
+    //     const char * name = is_dir ? fn + 1 : fn;
+    //     lv_table_set_cell_value(browser_table, row, 0, is_dir ? LV_SYMBOL_DIRECTORY : LV_SYMBOL_FILE);
+    //     lv_table_set_cell_value(browser_table, row, 1, name);
+    //     row++;
+    // }
+
+    // if(res != LV_FS_RES_OK) LV_LOG_WARN("Reading %s failed, the listing is incomplete", path);
+
+    // lv_fs_dir_close(&dir);
+
   return scr;
 }
