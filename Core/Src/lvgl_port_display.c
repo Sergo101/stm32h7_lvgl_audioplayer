@@ -74,6 +74,7 @@ disp_flush (lv_display_t * display,
 #ifdef DIRECT_MODE
 	if (lv_display_flush_is_last(disp)) {
 		SCB_CleanDCache();
+    
 		// wait for VSYNC to avoid tearing
 		// while (!(LTDC->CDSR & LTDC_CDSR_VSYNCS));
 		// swap framebuffers (NOTE: LVGL will swap the buffers in the background, so here we can set the LCD framebuffer to the current LVGL buffer, which has been just completed)

@@ -33,6 +33,8 @@
 #include "ff.h"
 #include "diskio.h"
 
+#define ENABLE_SD_DMA_CACHE_MAINTENANCE 1
+
 DSTATUS SD_initialize (BYTE);
 DSTATUS SD_status (BYTE);
 DRESULT SD_read (BYTE, BYTE*, DWORD, UINT);

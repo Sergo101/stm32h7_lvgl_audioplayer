@@ -1,9 +1,12 @@
 #include "explorer.h"
-
+#include "ff.h"
 
 #define THEME_BG_RGB        0xF4F6F9U        /* also the tint of the cover backdrops */
 #define COLOR_BG            lv_color_hex(THEME_BG_RGB)
 #define COLOR_PANEL lv_color_white()         /*browser area*/
+
+DIR expplored_dir;
+FILINFO file_info;
 
 static lv_style_t style_table;
 void explorer_style_init(void)
@@ -39,16 +42,38 @@ lv_obj_t *explorer_screen_create (void)
   lv_table_set_column_width(file_table, 1, name_col);
   // lv_obj_add_event_cb(file_table, table_event, LV_EVENT_VALUE_CHANGED, NULL);
 
+  uint32_t row = 0;
+  lv_table_set_cell_value(file_table, row, 0, LV_SYMBOL_LEFT);
+  lv_table_set_cell_value(file_table, row, 1, "..");
+  row++;
 
-    uint32_t row = 0;
-    lv_table_set_cell_value(file_table, row, 0, LV_SYMBOL_LEFT);
-    lv_table_set_cell_value(file_table, row, 1, "..");
-    row++;
-    lv_table_set_cell_value(file_table, row, 0, LV_SYMBOL_PLAY);
-    lv_table_set_cell_value(file_table, row, 1, "play");
-    row++;
-    lv_table_set_cell_value(file_table, row, 0, LV_SYMBOL_DIRECTORY);
-    lv_table_set_cell_value(file_table, row, 1, "dir");
+  FRESULT res = f_opendir(&expplored_dir, "SD:/");
+  if (res == FR_OK) 
+  {
+    do
+    {
+      res = f_readdir(&expplored_dir, &file_info);
+      if (res != FR_OK) 
+      {
+        break;
+      }
+      /* code */
+      if (file_info.fname[0] == '\0') 
+      {
+        break;
+      }
+      if (file_info.fattrib & AM_DIR)
+      {
+        lv_table_set_cell_value(file_table, row, 0, LV_SYMBOL_DIRECTORY);
+      }
+      else
+      {
+        lv_table_set_cell_value(file_table, row, 0, LV_SYMBOL_FILE);
+      }
+      lv_table_set_cell_value(file_table, row, 1, file_info.fname);
+      row++;
+    } while (1);
+  }
 
     // /*lv_fs_dir_read prefixes directory names with '/'; an empty name ends the list*/
     // char fn[LV_FS_MAX_PATH_LENGTH];
