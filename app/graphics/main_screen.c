@@ -1,7 +1,5 @@
 #include "main_screen.h"
 
-#include <stdint.h>
-
 #include "lvgl.h"
 #include "explorer.h"
 
@@ -13,6 +11,14 @@
 static lv_obj_t * slider;
 lv_obj_t *s_screens[SCREEN_COUNT];
 lv_subject_t slider_val;
+
+void goto_screen(uint8_t scr_number)
+{
+    if(scr_number < SCREEN_COUNT)
+    {
+        lv_screen_load_anim(s_screens[scr_number], LV_SCREEN_LOAD_ANIM_FADE_IN, SWITCH_ANIM_MS, 0, false);
+    }
+}
 
 void slider_update(void)
 {
@@ -30,7 +36,7 @@ static lv_obj_t *make_screen(void)
   return scr;
 }
 
-static void btn_event_doubleclick(lv_event_t * e)
+static void btn_event_longpress(lv_event_t * e)
 {
     lv_screen_load_anim(s_screens[0], LV_SCREEN_LOAD_ANIM_FADE_IN, SWITCH_ANIM_MS, 0, false);
 
@@ -95,7 +101,7 @@ void lv_example_get_started_button(void)
     // btn = lv_button_create(s_screens[1]);
     // lv_obj_set_pos(btn, 100, 100);                            /*Set its position*/
     // lv_obj_set_size(btn, 120, 50);                          /*Set its size*/
-    // lv_obj_add_event_cb(btn, btn_event_doubleclick, LV_EVENT_LONG_PRESSED, NULL);           /*Assign a callback to the button*/
+    // lv_obj_add_event_cb(btn, btn_event_longpress, LV_EVENT_LONG_PRESSED, NULL);           /*Assign a callback to the button*/
     // lv_obj_set_style_bg_color(btn, COLOR_BTN2, 0);
 
 }
