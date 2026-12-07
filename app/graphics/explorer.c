@@ -7,15 +7,41 @@
 #define THEME_BG_RGB        0xF4F6F9U        /* also the tint of the cover backdrops */
 #define COLOR_BG            lv_color_hex(THEME_BG_RGB)
 #define COLOR_PANEL         lv_color_white()         /*browser area*/
+#define MAX_PATH_SIZE       1024
 
 DIR explored_dir;
 FILINFO file_info;
 
+char curr_path[MAX_PATH_SIZE];
+
 static lv_style_t style_table;
+static lv_style_t style_header;
+static lv_style_t style_panel;    /*white browser area*/
+
 static lv_obj_t *file_table;
+static lv_obj_t *path_label;
 
 void explorer_style_init(void)
 {
+  lv_style_init(&style_panel);
+  lv_style_set_bg_opa(&style_panel, LV_OPA_COVER);
+  lv_style_set_bg_color(&style_panel, COLOR_PANEL);
+  lv_style_set_pad_all(&style_panel, 0);
+  lv_style_set_pad_gap(&style_panel, 0);
+  lv_style_set_radius(&style_panel, 0);
+  lv_style_set_border_width(&style_panel, 0);
+  
+  /*Path header above the table*/
+  lv_style_init(&style_header);
+  lv_style_set_bg_opa(&style_header, LV_OPA_COVER);
+  lv_style_set_bg_color(&style_header, COLOR_PANEL);
+  lv_style_set_text_color(&style_header, lv_palette_darken(LV_PALETTE_GREY, 4));
+  lv_style_set_pad_all(&style_header, 6);
+  lv_style_set_radius(&style_header, 0);
+  lv_style_set_border_width(&style_header, 1);
+  lv_style_set_border_color(&style_header, lv_palette_lighten(LV_PALETTE_GREY, 1));
+  lv_style_set_border_side(&style_header, LV_BORDER_SIDE_BOTTOM);
+
   lv_style_init(&style_table);
   lv_style_set_bg_opa(&style_table, LV_OPA_COVER);
   lv_style_set_bg_color(&style_table, COLOR_PANEL);
@@ -30,33 +56,35 @@ static void table_event(lv_event_t * e)
   uint32_t row, col;
   lv_table_get_selected_cell(file_table, &row, &col);
   if(row == LV_TABLE_CELL_NONE) return;
-
+  
   // const char * icon = lv_table_get_cell_value(file_table, row, 0);
   const char * name = lv_table_get_cell_value(file_table, row, 1);
-
+  
   if(strcmp(name, "..") == 0) {
     goto_screen(0);
     return;
   }
-
+  
   // char child[LV_FS_MAX_PATH_LENGTH];
   // if(!path_join(child, sizeof(child), browser_path, name)) {
-  //   LV_LOG_WARN("Path of %s is too long", name);
-  //   return;
-  // }
+    //   LV_LOG_WARN("Path of %s is too long", name);
+    //   return;
+    // }
 
-  /*Only folders can be opened; clicking a file just logs it*/
-  // if(strcmp(icon, LV_SYMBOL_DIRECTORY) != 0) {
-  //     LV_LOG_USER("Selected file: %s", child);
-  //     return;
-  // }
-
-  // browser_open(child);
+    /*Only folders can be opened; clicking a file just logs it*/
+    // if(strcmp(icon, LV_SYMBOL_DIRECTORY) != 0) {
+      //     LV_LOG_USER("Selected file: %s", child);
+      //     return;
+      // }
+      
+      // browser_open(child);
 }
-static void explorer_init_cb(lv_event_t * e)
+
+static void open_folder(char *path)
 {
   uint32_t row = 1;
-  FRESULT res = f_opendir(&explored_dir, "SD:/");
+  FRESULT res = f_opendir(&explored_dir, path);
+  lv_label_set_text(path_label, path);
   if (res == FR_OK) 
   {
     do
@@ -85,6 +113,12 @@ static void explorer_init_cb(lv_event_t * e)
   }
 }
 
+static void explorer_init_cb(lv_event_t * e)
+{
+  strncpy(curr_path, "SD:/", MAX_PATH_SIZE);
+  open_folder(curr_path);
+}
+
 lv_obj_t *explorer_screen_create (void)
 {
   lv_obj_t *scr = lv_obj_create(NULL);
@@ -92,7 +126,20 @@ lv_obj_t *explorer_screen_create (void)
   lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
   lv_obj_set_scrollable(scr, false);
 
-  file_table = lv_table_create(scr);
+  /*Browser area: path header above the file table*/
+  lv_obj_t * browser = lv_obj_create(scr);
+  lv_obj_set_height(browser, lv_pct(100));
+  lv_obj_set_width(browser, lv_pct(100));
+  lv_obj_set_flex_grow(browser, 1);
+  lv_obj_set_flex_flow(browser, LV_FLEX_FLOW_COLUMN);
+  lv_obj_add_style(browser, &style_panel, 0);
+
+  path_label = lv_label_create(browser);
+  lv_obj_set_width(path_label, lv_pct(100));
+  lv_label_set_long_mode(path_label, LV_LABEL_LONG_MODE_DOTS);
+  lv_obj_add_style(path_label, &style_header, 0);
+
+  file_table = lv_table_create(browser);
   lv_obj_set_width(file_table, lv_pct(100));
   lv_obj_set_flex_grow(file_table, 1);
   lv_obj_add_style(file_table, &style_table, 0);
