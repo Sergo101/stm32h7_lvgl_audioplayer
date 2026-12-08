@@ -21,6 +21,8 @@ static lv_style_t style_panel;    /*white browser area*/
 static lv_obj_t *file_table;
 static lv_obj_t *path_label;
 
+static void open_folder(char *path);
+
 void explorer_style_init(void)
 {
   lv_style_init(&style_panel);
@@ -54,30 +56,48 @@ static void table_event(lv_event_t * e)
 {
   LV_UNUSED(e);
   uint32_t row, col;
+  char *slash;
   lv_table_get_selected_cell(file_table, &row, &col);
   if(row == LV_TABLE_CELL_NONE) return;
   
-  // const char * icon = lv_table_get_cell_value(file_table, row, 0);
+  const char * icon = lv_table_get_cell_value(file_table, row, 0);
   const char * name = lv_table_get_cell_value(file_table, row, 1);
   
-  if(strcmp(name, "..") == 0) {
-    goto_screen(0);
+  if(strcmp(name, "..") == 0) 
+  {
+    // pathlen = strlen(curr_path);
+    if(strcmp(curr_path, "SD:/") == 0)
+    {
+      goto_screen(0);
+    }
+    else
+    {
+      slash = strrchr(curr_path, '/');
+      slash[0] = '\0';
+      slash = strrchr(curr_path, '/');
+      slash[1] = '\0';
+
+      open_folder(curr_path);
+    }
     return;
   }
   
   // char child[LV_FS_MAX_PATH_LENGTH];
   // if(!path_join(child, sizeof(child), browser_path, name)) {
-    //   LV_LOG_WARN("Path of %s is too long", name);
-    //   return;
-    // }
+  //   LV_LOG_WARN("Path of %s is too long", name);
+  //   return;
+  // }
 
-    /*Only folders can be opened; clicking a file just logs it*/
-    // if(strcmp(icon, LV_SYMBOL_DIRECTORY) != 0) {
-      //     LV_LOG_USER("Selected file: %s", child);
-      //     return;
-      // }
-      
-      // browser_open(child);
+  /*Only folders can be opened; clicking a file just logs it*/
+  if(strcmp(icon, LV_SYMBOL_DIRECTORY) == 0) 
+  {
+    strncat(curr_path, name, MAX_PATH_SIZE - strlen(curr_path));
+    strncat(curr_path, "/", MAX_PATH_SIZE - strlen(curr_path));
+    // LV_LOG_USER("Selected file: %s", child);
+    open_folder(curr_path);
+    return;
+  }
+  
 }
 
 static void open_folder(char *path)
@@ -85,6 +105,11 @@ static void open_folder(char *path)
   uint32_t row = 1;
   FRESULT res = f_opendir(&explored_dir, path);
   lv_label_set_text(path_label, path);
+  lv_table_set_row_count(file_table, 0);
+  
+  lv_table_set_cell_value(file_table, 0, 0, LV_SYMBOL_LEFT);
+  lv_table_set_cell_value(file_table, 0, 1, "..");
+
   if (res == FR_OK) 
   {
     do
@@ -111,6 +136,7 @@ static void open_folder(char *path)
       row++;
     } while (1);
   }
+  f_closedir(&explored_dir);
 }
 
 static void explorer_init_cb(lv_event_t * e)
@@ -155,28 +181,8 @@ lv_obj_t *explorer_screen_create (void)
   lv_table_set_column_width(file_table, 1, name_col);
   // lv_obj_add_event_cb(file_table, table_event, LV_EVENT_VALUE_CHANGED, NULL);
 
-
-  lv_table_set_cell_value(file_table, 0, 0, LV_SYMBOL_LEFT);
-  lv_table_set_cell_value(file_table, 0, 1, "..");
-
   lv_obj_add_event_cb(scr, explorer_init_cb, LV_EVENT_SCREEN_LOADED, NULL);
   lv_obj_add_event_cb(file_table, table_event, LV_EVENT_VALUE_CHANGED, NULL);
-
-
-    // /*lv_fs_dir_read prefixes directory names with '/'; an empty name ends the list*/
-    // char fn[LV_FS_MAX_PATH_LENGTH];
-    // lv_fs_res_t res;
-    // while((res = lv_fs_dir_read(&dir, fn, sizeof(fn))) == LV_FS_RES_OK && fn[0] != '\0') {
-    //     bool is_dir = fn[0] == '/';
-    //     const char * name = is_dir ? fn + 1 : fn;
-    //     lv_table_set_cell_value(file_table, row, 0, is_dir ? LV_SYMBOL_DIRECTORY : LV_SYMBOL_FILE);
-    //     lv_table_set_cell_value(file_table, row, 1, name);
-    //     row++;
-    // }
-
-    // if(res != LV_FS_RES_OK) LV_LOG_WARN("Reading %s failed, the listing is incomplete", path);
-
-    // lv_fs_dir_close(&dir);
 
   return scr;
 }
