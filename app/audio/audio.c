@@ -20,6 +20,7 @@
 #define AUDIO_STAGE_FULLIT  2
 
 #define AUDIO_BUFF_SIZE   512 * 16
+#define MAX_PATH_SIZE       1024
 
 uint8_t data_i2s[AUDIO_BUFF_SIZE];
 uint8_t data_i2s_tmp[AUDIO_BUFF_SIZE + 4];
@@ -27,7 +28,7 @@ uint8_t data_i2s_tmp[AUDIO_BUFF_SIZE + 4];
 uint8_t file_system_err = 0;
 
 FIL wavFile;
-char file_ptr[64] = {0,};
+char curr_audio_path[MAX_PATH_SIZE] = {0,};
 static uint8_t is_cycle_play = 0;
 static uint8_t first_play = 0;
 
@@ -67,7 +68,7 @@ uint8_t play_record(uint8_t stage)
     }
     else
     {
-      path_ptr = file_ptr;
+      path_ptr = curr_audio_path;
     }
     
 		fr = f_open(&wavFile, path_ptr, FA_READ);
@@ -83,8 +84,9 @@ uint8_t play_record(uint8_t stage)
     uint8_t cmp;
 		if (fr == FR_OK)
 		{
-      f_read(&wavFile, data_i2s_tmp, 256, &bytesRead);
-		  f_lseek(&wavFile, 12);
+      f_read(&wavFile, data_i2s_tmp, 12, &bytesRead);
+		  // fr = f_lseek(&wavFile, 0);
+      // f_read(&wavFile, data_i2s_tmp, 256, &bytesRead);
       
       do
       {
@@ -185,6 +187,7 @@ uint8_t play_record(uint8_t stage)
       data_i2s[AUDIO_BUFF_SIZE/2 - 2] = data_i2s_tmp[0];
       data_i2s[AUDIO_BUFF_SIZE/2 - 1] = data_i2s_tmp[1];
     }
+    SCB_CleanInvalidateDCache();
   }
 
   if(fr==FR_OK)
@@ -294,7 +297,7 @@ void PlayAudioByFilename (char* f_ptr)
   xSemaphoreTake(xSemaphore_sdcard, portMAX_DELAY);
   f_close(&wavFile);
   xSemaphoreGive(xSemaphore_sdcard);
-  snprintf(file_ptr, sizeof(file_ptr), "SD:/%s", f_ptr);
+  snprintf(curr_audio_path, sizeof(curr_audio_path), "%s", f_ptr);
   sai_dma_state = 0;
   first_play = 0;
   set_cycleplay(0);

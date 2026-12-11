@@ -2,6 +2,14 @@
 #include "main_screen.h"
 #include "ff.h"
 
+#include "audio_file.h"
+#include "audio.h"
+#include "main.h"
+
+#include "FreeRTOS.h"
+#include "semphr.h"
+#include "task.h"
+
 #include <string.h>
 
 #define THEME_BG_RGB        0xF4F6F9U        /* also the tint of the cover backdrops */
@@ -12,7 +20,11 @@
 DIR explored_dir;
 FILINFO file_info;
 
+volatile FRESULT expres;
+extern SemaphoreHandle_t xSemaphore_sdcard;
+
 char curr_path[MAX_PATH_SIZE];
+char test_path[MAX_PATH_SIZE];
 
 static lv_style_t style_table;
 static lv_style_t style_header;
@@ -97,12 +109,33 @@ static void table_event(lv_event_t * e)
     open_folder(curr_path);
     return;
   }
+  else if(strcmp(icon, LV_SYMBOL_FILE) == 0) 
+  {
+    strncpy(test_path, curr_path, MAX_PATH_SIZE);
+    strncat(test_path, name, MAX_PATH_SIZE - strlen(test_path));
+    xSemaphoreTake(xSemaphore_sdcard, portMAX_DELAY);
+    expres = find_next_audio(test_path, MAX_PATH_SIZE);
+    xSemaphoreGive(xSemaphore_sdcard);
+    __NOP();
+    return;
+  }
+  else if(strcmp(icon, LV_SYMBOL_AUDIO) == 0) 
+  {
+    strncpy(test_path, curr_path, MAX_PATH_SIZE);
+    strncat(test_path, name, MAX_PATH_SIZE - strlen(test_path));
+    // expres = find_next_audio(test_path, MAX_PATH_SIZE);
+    PlayAudioByFilename(test_path);
+    __NOP();
+    return;
+  }
   
 }
 
 static void open_folder(char *path)
 {
   uint32_t row = 1;
+  
+  xSemaphoreTake(xSemaphore_sdcard, portMAX_DELAY);
   FRESULT res = f_opendir(&explored_dir, path);
   lv_label_set_text(path_label, path);
   lv_table_set_row_count(file_table, 0);
@@ -124,19 +157,27 @@ static void open_folder(char *path)
       {
         break;
       }
+
       if (file_info.fattrib & AM_DIR)
       {
         lv_table_set_cell_value(file_table, row, 0, LV_SYMBOL_DIRECTORY);
+      }
+      else if(is_wav_file(file_info.fname,FF_LFN_BUF))
+      {
+        lv_table_set_cell_value(file_table, row, 0, LV_SYMBOL_AUDIO);
       }
       else
       {
         lv_table_set_cell_value(file_table, row, 0, LV_SYMBOL_FILE);
       }
+
       lv_table_set_cell_value(file_table, row, 1, file_info.fname);
       row++;
     } while (1);
   }
   f_closedir(&explored_dir);
+  
+  xSemaphoreGive(xSemaphore_sdcard);
 }
 
 static void explorer_init_cb(lv_event_t * e)

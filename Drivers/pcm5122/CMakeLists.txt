@@ -16,7 +16,6 @@ set(includes
 )
 
 add_library(${LIB_NAME} INTERFACE)
-add_library(lib::pcm5122 ALIAS ${LIB_NAME})
 
 target_sources(${LIB_NAME} INTERFACE ${sources} ${headers})
 target_include_directories(${LIB_NAME} INTERFACE ${includes})

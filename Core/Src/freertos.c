@@ -27,6 +27,8 @@
 
 #include "fatfs.h"
 #include "sai.h"
+#include "main_screen.h"
+#include "pcm5122.h"
 
 #include "stm32h7xx_hal.h"
 
@@ -109,7 +111,11 @@ void audioTask (void *argument)
   {
     file_system_err = 1;
   }
- 
+  xSemaphoreGive(xSemaphore_sdcard);
+
+  PCM5122_Reset();
+  PCM5122_Init();
+  PCM5122_SetVolume(0x60, 0x60);
 
   while (1)
   {
